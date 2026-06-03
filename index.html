@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eldorado Dashboard</title>
+    <!-- Supabase SDK via CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding: 20px; }
+        .status { font-weight: bold; margin-bottom: 20px; }
+        .online { color: green; }
+    </style>
+</head>
+<body>
+    <h1>Eldorado Dashboard</h1>
+    <div id="status" class="status">Verbinden...</div>
+    <div id="data">Data laden...</div>
+
+    <script>
+        const SUPABASE_URL = "https://sxxielhlqtpzslaqobty.supabase.co";
+        const SUPABASE_ANON_KEY = "sb_publishable_ZWTn7c5HKqf5DWdT0e57uA_dCgiwiN";
+
+        const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+            global: { headers: { 'x-dashboard-secret': 'EldoradoCrew2026!' } }
+        });
+
+        const statusEl = document.getElementById('status');
+
+        // Realtime listener
+        supabase
+            .channel('dashboard-channel')
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'e_dashboard' }, () => {
+                console.log('Update ontvangen, pagina verversen...');
+                window.location.reload();
+            })
+            .subscribe((status) => {
+                if (status === 'SUBSCRIBED') {
+                    statusEl.innerText = "Status: Online (Live)";
+                    statusEl.classList.add('online');
+                }
+            });
+    </script>
+</body>
+</html>
